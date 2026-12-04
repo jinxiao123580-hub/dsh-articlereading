@@ -1,9 +1,9 @@
-Add PDF-native highlights and notes.
+Add a persistent paper library and multicolor PDF annotations.
 
-- Select text to save a standard Highlight annotation, with optional Chinese notes.
-- Add page-level Text sticky notes; list, edit and delete plugin annotations.
-- Save into the imported PDF copy with bounded original/previous backups and conflict detection; export the annotated PDF.
-- Preserve existing PDF content, links and annotations. Rotation/CropBox coordinates are tested; encrypted/signed PDFs are rejected.
-- 37 logic checks and 19 supplementary local browser checks pass. PDF.js and independent PyMuPDF both read the saved Chinese notes; independent rendering shows the persistent highlights and sticky-note icon. The local compatibility package also passed native Desktop highlight/note saving and WPS PDF display of the saved highlight and Chinese note.
+- Library with batch/folder import, nested collections, favorites and search across original/Chinese titles, summaries and keywords.
+- DSH default model generates cached Chinese titles, brief summaries and topic classification; all metadata remains editable. Opening a paper reuses its reading session and provides a usable workspace even from a cold-start global panel.
+- Five standard PDF highlight colors. Click a saved block to edit its color or Chinese note, or delete it.
+- Persistent twenty-step undo/redo for additions, edits and deletions; external PDF changes invalidate old history.
+- Imported PDFs, translation caches and existing annotations are preserved; repeated import of the same original PDF keeps its annotated copy.
 
-Download the `.tgz`, install through the official DSH Desktop plugin manager, enable both components and restart. Do not enable upstream Cite Lens at the same time. Translation and confirmed OCR use remote providers; PDF annotation editing stays local.
+Install the `.tgz` through the official DSH Desktop plugin manager, enable both components and fully restart. Avoid enabling upstream Cite Lens at the same time. Translation and AI summaries use the configured DSH default model; confirmed OCR uses MinerU. Annotation editing stays local.

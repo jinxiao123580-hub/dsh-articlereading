@@ -388,7 +388,7 @@ export class PdfView {
 
   /** New scale: stretch what is drawn now, keep the reading position, re-render sharp. */
   relayout() {
-    if (!this.doc) return;
+    if (this.disposed || !this.doc || !this.baseSize) return;
     const next = this.computeScale();
     if (Math.abs(next - this.scale) < 0.001) return;
     this.scale = next;
@@ -545,4 +545,11 @@ export function selectionInPdf(selection, root) {
   const endNode=range.endContainer.nodeType===1?range.endContainer:range.endContainer.parentElement;
   const endPage=Number(endNode?.closest?.('.dpa-page')?.dataset.page)||Number(pageEl.dataset.page);
   return { page: Number(pageEl.dataset.page), endPage, text, boxes, rect };
+}
+
+
+/** Extract an imported file for library metadata without mounting a PDF view. */
+export async function extractPdfPages(bytes){
+ const worker=getWorker(),task=pdfjs.getDocument({data:bytes.slice(),isEvalSupported:false,enableXfa:false,...worker?{worker}:{}});
+ try{const doc=await task.promise;if(doc.numPages>300)throw Error('本次正文提取支持 300 页以内的 PDF。');const pages=[];let total=0;for(let n=1;n<=doc.numPages;n++){const p=await doc.getPage(n),content=await p.getTextContent(),text=content.items.map(x=>(x.str||'')+(x.hasEOL?'\n':' ')).join('');total+=text.length;if(total>1200000)throw Error('正文超过 120 万字，本次未自动整理。');pages.push({page:n,text});if(n%4===0)await new Promise(r=>setTimeout(r,0));}return pages;}finally{await task.destroy();}
 }

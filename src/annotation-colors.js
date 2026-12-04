@@ -1,0 +1,3 @@
+export const ANNOTATION_COLORS=[{id:'yellow',name:'黄色',hex:'#ffd43b'},{id:'green',name:'绿色',hex:'#69db7c'},{id:'blue',name:'蓝色',hex:'#74c0fc'},{id:'pink',name:'粉色',hex:'#faa2c1'},{id:'purple',name:'紫色',hex:'#b197fc'}];
+export function annotationColor(id='yellow'){const c=ANNOTATION_COLORS.find(c=>c.id===id);if(!c)throw Error('批注颜色无效。');return {...c,rgb:[1,3,5].map(i=>parseInt(c.hex.slice(i,i+2),16)/255)};}
+export function colorId(rgb){if(!rgb?.length)return 'yellow';return ANNOTATION_COLORS.reduce((best,c)=>{const v=annotationColor(c.id).rgb,d=v.reduce((n,x,i)=>n+(x-rgb[i])**2,0);return d<best.d?{id:c.id,d}:best;},{id:'yellow',d:Infinity}).id;}

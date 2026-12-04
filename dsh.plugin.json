@@ -1,8 +1,8 @@
 {
   "id": "dsh-articlereading",
-  "version": "0.5.0-beta.1",
+  "version": "0.6.0-beta.1",
   "main": "./src/index.js",
-  "description": "论文阅读对话模式：左侧 AI、右侧 PDF；选文/图片提问、引用回跳和持久翻译缓存。",
+  "description": "DSH 论文库与阅读：分类管理、AI 中文标题与总结、PDF 问答、持久翻译和原生笔记。",
   "engines": {
     "dsh": ">=0.2.2-rc.5"
   },

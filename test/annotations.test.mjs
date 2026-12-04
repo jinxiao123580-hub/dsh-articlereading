@@ -1,3 +1,5 @@
+import {ANNOTATION_COLORS} from '../src/annotation-colors.js';
+import {annotationAt} from '../src/client/annotation-geometry.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PDFDocument,PDFName,PDFHexString,degrees} from 'pdf-lib';
@@ -33,4 +35,27 @@ test('invalid geometry, foreign annotation edits and signed PDFs are rejected be
 });
 test('annotation routes reject missing action marker and malformed payloads without writing',async()=>{
  const routes=[];registerAnnotations({connection:{fetch:{register:r=>routes.push(r)}}},{root:tmpdir(),base:'/api/test',marker:'x-test'});assert.equal(routes.length,3);for(const r of routes){assert.equal((await r.fetch(new Request('http://local'+r.path,{method:'POST',body:'{}'}))).status,403);assert.equal((await r.fetch(new Request('http://local'+r.path,{method:'POST',headers:{'x-test':'1'},body:JSON.stringify({docId:'../x'})}))).status,400);}
+});
+
+test('all five colors survive standard PDF annotation parsing and a color edit replaces the appearance',async()=>{
+ let bytes=await fixture();for(const c of ANNOTATION_COLORS){const result=await modifyPdf(bytes,{...input,color:c.id});bytes=result.bytes;assert.equal(result.change.after.color,c.id);}
+ const doc=await pdfjs(bytes);try{const ann=(await(await doc.getPage(1)).getAnnotations()).filter(a=>a.subtype==='Highlight');assert.equal(ann.length,5);for(let i=0;i<ann.length;i++)assert.deepEqual(Array.from(ann[i].color),[1,3,5].map(x=>parseInt(ANNOTATION_COLORS[i].hex.slice(x,x+2),16)));}finally{await doc.destroy();}
+ const before=(await inspectPdf(bytes)).annotations[0],updated=await modifyPdf(bytes,{action:'update',id:before.id,color:'purple',text:'改成紫色的中文批注'});assert.equal(updated.change.before.color,'yellow');assert.equal(updated.change.after.color,'purple');assert.equal(updated.change.after.text,'改成紫色的中文批注');await assert.rejects(modifyPdf(bytes,{...input,color:'arbitrary'}),/颜色无效/);
+});
+test('undo and redo survive store restart and restore color, text, identity and deletion without altering original links',async()=>{
+ const root=mkdtempSync(join(tmpdir(),'pdf-undo-')),id='c'.repeat(64),folder=join(root,'papers',id),file=join(folder,'paper.pdf');mkdirSync(folder,{recursive:true});writeFileSync(file,await fixture());writeFileSync(join(folder,'paper.json'),JSON.stringify({docId:id,path:file}));let store=createAnnotationStore(root);
+ const save=async input=>store.save(id,{...input,revision:(await store.list(id)).revision});
+ try{let result=await save({...input,color:'green'});const mark=result.annotations[0].id;assert.ok(result.canUndo);await save({action:'update',id:mark,color:'blue',text:'更新后的笔记'});await save({action:'delete',id:mark,text:''});assert.equal((await store.list(id)).annotations.length,0);
+ store=createAnnotationStore(root);result=await save({action:'undo',text:''});assert.equal(result.annotations[0].id,mark);assert.equal(result.annotations[0].color,'blue');assert.equal(result.annotations[0].text,'更新后的笔记');result=await save({action:'undo',text:''});assert.equal(result.annotations[0].color,'green');assert.equal(result.annotations[0].text,input.text);result=await save({action:'redo',text:''});assert.equal(result.annotations[0].color,'blue');
+ const d=await pdfjs(store.read(id));try{assert.equal((await(await d.getPage(1)).getAnnotations()).filter(a=>a.subtype==='Link').length,1);}finally{await d.destroy();}
+ result=await save({action:'update',id:mark,color:'pink',text:'新分支'});assert.equal(result.canRedo,false);
+ const external=Buffer.concat([store.read(id),Buffer.from('\n% external change')]);writeFileSync(file,external);assert.equal((await store.list(id)).canUndo,false);await assert.rejects(save({action:'undo',text:''}),/没有可撤销/);assert.deepEqual(store.read(id),external);
+ }finally{rmSync(root,{recursive:true,force:true});}
+});
+test('undo history is bounded to twenty edits',async()=>{
+ const root=mkdtempSync(join(tmpdir(),'pdf-undo-limit-')),id='d'.repeat(64),folder=join(root,'papers',id),file=join(folder,'paper.pdf');mkdirSync(folder,{recursive:true});writeFileSync(file,await fixture());writeFileSync(join(folder,'paper.json'),JSON.stringify({docId:id,path:file}));const store=createAnnotationStore(root);
+ try{let r=await store.save(id,{...input,revision:(await store.list(id)).revision});const mark=r.annotations[0].id;for(let i=0;i<22;i++)r=await store.save(id,{action:'update',id:mark,text:'note '+i,color:'blue',revision:r.revision});assert.equal(JSON.parse(readFileSync(join(folder,'annotation-history.json'),'utf8')).undo.length,20);for(let i=0;i<20;i++)r=await store.save(id,{action:'undo',text:'',revision:r.revision});assert.equal(r.canUndo,false);assert.equal(r.annotations[0].text,'note 1');}finally{rmSync(root,{recursive:true,force:true});}
+});
+test('annotation hit testing uses actual quadrilaterals and ignores multiline gaps',()=>{
+ const a={id:'one',page:1,kind:'highlight',rect:[10,10,110,60],quadPoints:[10,60,110,60,10,50,110,50,10,20,80,20,10,10,80,10]};assert.equal(annotationAt([a],1,30,55).id,'one');assert.equal(annotationAt([a],1,30,15).id,'one');assert.equal(annotationAt([a],1,30,35),null);assert.equal(annotationAt([a],2,30,55),null);const note={id:'note',page:1,kind:'note',rect:[120,10,140,30]};assert.equal(annotationAt([note],1,130,20).id,'note');
 });

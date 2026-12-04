@@ -7,6 +7,7 @@
 // [p.N] get those citations turned into links that jump the PDF.
 
 import React from 'react';
+import {registerLibraryPage,LIBRARY_CSS} from './library.js';
 import {usePdfNotes,NOTES_CSS} from './annotations.js';
 import {registerPaperMode,paperRequest,paperIdForAddress,isPaperMode,activeSession} from './paper-mode.js';
 import { PdfView, selectionInPdf } from './viewer.js';
@@ -23,7 +24,7 @@ const { useEffect, useRef, useState, useCallback } = React;
 export const PREVIEW_ID = 'dsh-articlereading/pdf';
 // Every service apply() or the body touches must be declared, or the loader
 // refuses the read ("cannot get property … without inject").
-export const inject = ['slots', 'documentPreviews', 'sessions', 'conversation', 'sidebarRight'];
+export const inject = ['slots', 'documentPreviews', 'sessions', 'conversation', 'sidebarRight','layout','uiWorkspace','workspaces'];
 
 /** The plugin's root context, for the body (a preview body gets no ctx of its own). */
 let rootCtx = null;
@@ -87,7 +88,7 @@ const CSS = [
   // start of its line, which showed as blue stripes in the left margin.
   '.dpa-page .textLayer span::selection{background:rgba(37,99,235,.32);color:transparent}',
   '.dpa-page .textLayer br::selection{background:transparent}',
-].join('\n')+'\n'+NOTES_CSS;
+].join('\n')+'\n'+NOTES_CSS+'\n'+LIBRARY_CSS;
 
 function ensureStyle() {
   if (typeof document === 'undefined') return;
@@ -227,7 +228,7 @@ function PdfAskBody(props) {
   const say = useCallback((text, error = false) => {
     setNote({ text, error, at: Date.now() });
   }, []);
-  const pdfNotes=usePdfNotes({address,viewRef,onReload:bytes=>{setEditedBytes(bytes);setPop(null);setEnds(null);},say});
+  const pdfNotes=usePdfNotes({address,viewRef,ready:status.phase==='ready',onReload:bytes=>{setEditedBytes(bytes);setPop(null);setEnds(null);},say});
   useEffect(()=>setEditedBytes(null),[address]);
   const [imageMode,setImageMode]=useState(false);const imageEpoch=useRef(0);
   useEffect(()=>{if(!feature?.blob)return;const url=URL.createObjectURL(feature.blob);setImageUrl(url);return()=>URL.revokeObjectURL(url);},[feature?.blob]);
@@ -492,10 +493,10 @@ function PdfAskBody(props) {
 
   const popStyle = pop
     ? (() => {
-        const width = 400;
+        const width = 510;
         const left = Math.max(8, Math.min(window.innerWidth - width - 8, pop.rect.left + pop.rect.width / 2 - width / 2));
         const above = pop.rect.top - 52;
-        return { left: `${left}px`, top: `${above > 8 ? above : pop.rect.bottom + 8}px` };
+        return { left: `${left}px`, top: `${above > 8 ? above : pop.rect.bottom + 8}px`,width:'min(510px,calc(100vw - 16px))' };
       })()
     : null;
 
@@ -529,7 +530,7 @@ function PdfAskBody(props) {
     ),
     status.phase === 'loading' ? h('div', { className: 'dpa-center' }, '正在打开 PDF…') : null,
     status.phase === 'error' ? h('div', { className: 'dpa-center' }, `PDF 打开失败： ${status.message}`) : null,
-    h('div',{className:'dpa-pretranslate'},h('button',{type:'button',disabled:!ready||pdfNotes.busy,onClick:()=>{closeFeature();pdfNotes.open();}},'笔记与标黄'),h('span',{role:'status'},pretranslation?(pretranslation.phase==='extracting'?'正在提取正文…':pretranslation.phase==='done'?`全文译文已缓存 ${pretranslation.done}/${pretranslation.total} 句`:`预翻译 ${pretranslation.done||0}/${pretranslation.total||0} 句${pretranslation.phase==='paused'?' · 已暂停':''}`):'全文预翻译后，划词优先读取缓存'),pretranslation?.total?h('progress',{max:pretranslation.total,value:pretranslation.done}):null,h('button',{type:'button',disabled:!ready||pretranslation?.phase==='extracting',onClick:()=>pretranslation?.phase==='running'?paperRequest('/paper/pause',{docId}).then(setPretranslation):preparePaper()},pretranslation?.phase==='running'?'暂停':pretranslation?.phase==='done'?'检查缓存':'全文预翻译'),pretranslation?.error?h('span',null,pretranslation.error):null),
+    h('div',{className:'dpa-pretranslate'},h('button',{type:'button',disabled:!ready||pdfNotes.busy,onClick:()=>{closeFeature();pdfNotes.open();}},'标注与笔记'),h('button',{type:'button',disabled:!ready||pdfNotes.busy||!pdfNotes.canUndo,onClick:pdfNotes.undo},'撤销'),h('button',{type:'button',disabled:!ready||pdfNotes.busy||!pdfNotes.canRedo,onClick:pdfNotes.redo},'重做'),h('span',{role:'status'},pretranslation?(pretranslation.phase==='extracting'?'正在提取正文…':pretranslation.phase==='done'?`全文译文已缓存 ${pretranslation.done}/${pretranslation.total} 句`:`预翻译 ${pretranslation.done||0}/${pretranslation.total||0} 句${pretranslation.phase==='paused'?' · 已暂停':''}`):'全文预翻译后，划词优先读取缓存'),pretranslation?.total?h('progress',{max:pretranslation.total,value:pretranslation.done}):null,h('button',{type:'button',disabled:!ready||pretranslation?.phase==='extracting',onClick:()=>pretranslation?.phase==='running'?paperRequest('/paper/pause',{docId}).then(setPretranslation):preparePaper()},pretranslation?.phase==='running'?'暂停':pretranslation?.phase==='done'?'检查缓存':'全文预翻译'),pretranslation?.error?h('span',null,pretranslation.error):null),
     h('div', { className: 'dpa-pages', ref: pagesRef }),
     feature?h('section',{role:'dialog','aria-label':feature.kind==='image'?'图片选择':feature.kind==='ocr'?'当前页 OCR':'选文翻译',className:'dpa-feature'},
       h('div',{className:'dpa-feature-head'},h('strong',null,(feature.kind==='image'?'已选图片':feature.kind==='ocr'?(feature.box?'图片 OCR':'本页 OCR'):'选文翻译')+' · 第 '+feature.page+' 页'),h('button',{type:'button',onClick:closeFeature},'关闭')),
@@ -566,7 +567,7 @@ function PdfAskBody(props) {
       ? h(
           'div',
           { className: 'dpa-pop', style: popStyle, role: 'toolbar', 'aria-label': '选文提问' },
-          Object.entries({...ACTIONS,highlight:{label:'标黄',title:'保存标准高亮到当前 PDF'},note:{label:'笔记',title:'为选文添加笔记并保存到 PDF'}}).map(([key, action]) =>
+          Object.entries({...ACTIONS,highlight:{label:'标注',title:'用当前颜色标注选文并保存到 PDF'},note:{label:'笔记',title:'为选文添加笔记并保存到 PDF'}}).map(([key, action]) =>
             h('button', {
               key,
               type: 'button',
@@ -576,6 +577,7 @@ function PdfAskBody(props) {
               onMouseDown: (event) => event.preventDefault(), // keep the selection
               onClick: () => send(key),
             }, action.label)),
+          ...pdfNotes.colors.map(c=>h('button',{key:c.id,type:'button',className:'dpa-pop-swatch',style:{background:c.hex},disabled:pdfNotes.busy,title:'用'+c.name+'标注','aria-label':'用'+c.name+'标注',onMouseDown:e=>e.preventDefault(),onClick:()=>pdfNotes.highlight(pop,c.id)},pdfNotes.color===c.id?'✓':null)),
         )
       : null,
   );
@@ -586,6 +588,7 @@ function PdfAskBody(props) {
 export function apply(ctx) {
   rootCtx = ctx;
   registerPaperMode(ctx,addressFor);
+  registerLibraryPage(ctx,{addressFor,currentSessionId});
   // The link style must exist before any PDF opens: citations in old chats
   // are painted on load, and without the ::highlight rule they were invisible.
   ensureStyle();

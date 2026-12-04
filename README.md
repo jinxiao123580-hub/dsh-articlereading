@@ -2,7 +2,7 @@
 
 在 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 中，用 **左侧 AI + 右侧 PDF** 阅读论文。
 
-这是基于 [Cite Lens](https://github.com/adithyanraj03/dsh-cite-lens) 扩展的社区项目，保留原作者与许可证。不是 DeepSeek 官方插件。当前为 **0.5.0-beta.1 预发布版**。
+这是基于 [Cite Lens](https://github.com/adithyanraj03/dsh-cite-lens) 扩展的社区项目，保留原作者与许可证。不是 DeepSeek 官方插件。当前为 **0.6.0-beta.1 预发布版**。
 
 [English](README.en.md) · [安装包](https://github.com/jinxiao123580-hub/dsh-articlereading/releases) · [验证范围](docs/VALIDATION.md) · [上游与许可证](THIRD_PARTY_NOTICES.md)
 
@@ -25,7 +25,7 @@
 
 要求：使用当前版本的官方 DSH Desktop。开发及本机入口验证使用 **0.2.2-rc.5**；更高版本仍需自行核对兼容性。源码构建需要 Node.js 22.13+。
 
-1. 从 [Releases](https://github.com/jinxiao123580-hub/dsh-articlereading/releases) 下载 `dsh-articlereading-0.5.0-beta.1.tgz`。
+1. 从 [Releases](https://github.com/jinxiao123580-hub/dsh-articlereading/releases) 下载 `dsh-articlereading-0.6.0-beta.1.tgz`。
 2. DSH → 插件 → 添加插件的下拉菜单 → 安装第三方插件，填写下载文件的绝对路径；也可以使用 `file:` 路径。
 3. 安装后启用其中的阅读器和 Agent 预设组件，**完整退出并重新打开 DSH**。
 4. 新建会话，将“标准模式”切换为“论文阅读”，导入 PDF。
@@ -66,10 +66,21 @@ npm pack --ignore-scripts
 欢迎通过 [Issues](https://github.com/jinxiao123580-hub/dsh-articlereading/issues) 和 PR 反馈。请附 DSH 版本、复现步骤和经过脱敏的错误，不要上传私密论文或配置文件。
 
 
-## 标黄与笔记
+## 多色标注与笔记
 
-选中文字后点击“标黄”，或点击“笔记”写下内容并保存。上方“笔记与标黄”可查看、编辑、删除本插件批注，也可为当前页添加便笺。“导出 PDF”下载包含批注的文件。
+选中文字后点击“标注”使用当前颜色，或直接点黄色、绿色、蓝色、粉色、紫色按钮保存。点击 PDF 中已有的色块可修改颜色和笔记、保存或删除；“标注与笔记”面板也可管理批注、添加页级便笺和导出 PDF。
+
+上方及批注面板的“撤销 / 重做”支持最近 20 步新增、改色、编辑与删除，关闭或重启后仍保留。其他程序改动 PDF 后，旧撤销记录会失效，以免覆盖外部修改。
 
 更改直接写入当前**已导入的 PDF 副本**，不是只存浏览器；导入前的来源文件不会跟着改变。高亮是标准 `/Highlight`，笔记写入 Unicode `/Contents`，页级便笺是标准 `/Text`。其他支持 PDF 批注的阅读器可以显示它们，笔记正文通常在批注面板或弹窗中查看。
 
 保存前保留 `backups/original.pdf`（首次写入前）与 `backups/previous.pdf`（上一版），避免每条笔记都复制整份论文。若 PDF 被其他程序改动，请刷新后再编辑。暂不写入加密或带数字签名的 PDF。一次标黄在同一页内选择，多页请逐页标记。现有其他阅读器批注保留并在列表中只读显示。
+
+
+## 论文库
+
+左侧“论文库”打开独立管理页；论文阅读输入框附近也有入口。左侧是分类，中央是论文，右侧可查看与编辑详情。支持批量导入 PDF、文件夹导入、子分类、一篇论文加入多个分类、收藏，以及按原文标题、AI 中文名、总结和关键词搜索。
+
+新导入的论文提取正文后，会用 DSH 默认模型自动生成中文名、120–220 字简短总结、关键词和分类，结果保存在本机并复用。已有论文点击“AI 补全”。生成最多一个并发请求；扫描件没有文字时不伪造总结，也不自动上传 OCR。模型概述需要对照原文核实，可随时手动编辑。
+
+点击“打开阅读”进入该论文的阅读会话，再次打开会复用该会话。分类保存在本机 `library.json` 中，不移动 PDF，已有出处链接、翻译缓存与批注继续使用。同一原始 PDF 换文件名重复导入时保留已存在的批注副本。文件夹导入会将其内部子文件夹映射为分类。

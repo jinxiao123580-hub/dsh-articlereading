@@ -1,7 +1,7 @@
 {
   "name": "dsh-articlereading",
-  "version": "0.5.0-beta.1",
-  "description": "DeepSeek Harness 论文阅读模式：PDF 问答、出处跳转、图片选择和持久全文预翻译缓存。",
+  "version": "0.6.0-beta.1",
+  "description": "DSH 论文库与阅读：分类管理、AI 中文标题与总结、PDF 问答、持久翻译和原生笔记。",
   "icon": "assets/icon.png",
   "type": "module",
   "main": "./src/index.js",
@@ -25,7 +25,8 @@
     "src/paper-cache.js",
     "README.en.md",
     "THIRD_PARTY_NOTICES.md",
-    "licenses/"
+    "licenses/",
+    "src/library.js"
   ],
   "scripts": {
     "build": "node build.mjs",
@@ -44,7 +45,11 @@
         "@deepseek-ai/dsh-client-ui-renderer",
         "@deepseek-ai/dsh-client-ui-session",
         "@deepseek-ai/dsh-client-ui-sidebar-documentpreview",
-        "@deepseek-ai/dsh-client-ui-sidebar-right"
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-workspace",
+        "@deepseek-ai/dsh-api-workspace-controller"
       ],
       "external": []
     }

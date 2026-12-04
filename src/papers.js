@@ -1,3 +1,4 @@
+import {registerLibrary,libraryPaper} from './library.js';
 import {registerAnnotations} from '../lib/annotations.js';
 import {mkdirSync,readFileSync,writeFileSync,existsSync} from 'node:fs';
 import {dirname,join} from 'node:path';
@@ -10,6 +11,7 @@ const safeName=name=>String(name||'paper.pdf').replace(/[\\/:*?"<>|\[\]\x00-\x1f
 const load=path=>{try{return JSON.parse(readFileSync(path,'utf8'));}catch{return null;}};
 export function registerPaperFeatures(ctx,config,model){
  const root=paperDirectory(config);registerAnnotations(ctx,{root,base:BASE,marker:'x-dsh-articlereading'});const cache=createPaperCache(join(root,'translation-cache'),{selection:()=>ctx.agentDefaultModel?.currentSelection(),...model});
+ const library=registerLibrary(ctx,{root,base:BASE,marker:'x-dsh-articlereading',summarize:model.summarize,cacheStatus:id=>cache.status(id)});
  ctx.effect?.(()=>()=>cache.close(),'dsh-articlereading: translation jobs');
  const register=(name,handler)=>ctx.connection.fetch.register({path:BASE+name,methods:['POST'],requestBody:'buffered',fetch:async request=>{
   if(request.headers.get('x-dsh-articlereading')!=='1')return json({error:'请使用论文阅读界面。'},403);
@@ -18,9 +20,10 @@ export function registerPaperFeatures(ctx,config,model){
  register('/paper/import',async request=>{
   const data=Buffer.from(await request.arrayBuffer());if(data.length>40000000||data.length<8||!data.subarray(0,5).equals(Buffer.from('%PDF-')))throw Error('请导入 40 MB 以内的 PDF 文件。');
   const docId=hash(data),folder=join(root,'papers',docId);mkdirSync(folder,{recursive:true});
+  if(existsSync(join(folder,'paper.json'))){try{const existing=libraryPaper(root,docId);library.touch(docId);return {...existing,existing:true};}catch{throw Error('论文记录已存在但不可读取，请检查原文件。');}}
   let name;try{name=decodeURIComponent(request.headers.get('x-paper-name')||'paper.pdf');}catch{name='paper.pdf';}
   const path=join(folder,safeName(name));if(!existsSync(path))writeFileSync(path,data);
-  const metadata={docId,name:safeName(name),path};writeFileSync(join(folder,'paper.json'),JSON.stringify(metadata));return metadata;
+  const metadata={docId,name:safeName(name),path};writeFileSync(join(folder,'paper.json'),JSON.stringify(metadata));library.touch(docId);return metadata;
  });
  register('/paper/prepare',async request=>{
   const raw=await request.text();if(raw.length>2600000)throw Error('论文正文过长。');const body=JSON.parse(raw);
@@ -28,11 +31,11 @@ export function registerPaperFeatures(ctx,config,model){
   const folder=join(root,'papers',body.docId);mkdirSync(folder,{recursive:true});
   writeFileSync(join(folder,'pages.json'),JSON.stringify({pages:body.pages.map((p,i)=>({page:i+1,text:String(p.text||'')}))}));
   if(typeof body.sessionId==='string'&&body.sessionId.length<200){const bindings=load(join(root,'paper-sessions.json'))||{};bindings[body.sessionId]=body.docId;writeFileSync(join(root,'paper-sessions.json'),JSON.stringify(bindings));}
-  return result;
+  library.auto(body.docId);return result;
  });
  register('/paper/status',async request=>{const {docId}=await request.json();return cache.status(docId);});
  register('/paper/pause',async request=>{const {docId}=await request.json();return cache.pause(docId);});
- return {cache};
+ return {cache,library};
 }
 export function paperContext(config,sessionId){
  const root=paperDirectory(config),docId=load(join(root,'paper-sessions.json'))?.[sessionId];if(!/^[a-f0-9]{64}$/.test(docId||''))return null;
