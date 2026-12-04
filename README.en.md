@@ -1,6 +1,6 @@
 # DSH Article Reading
 
-A community DeepSeek Harness plugin with AI chat on the left and a selectable PDF on the right. Derived from [Cite Lens](https://github.com/adithyanraj03/dsh-cite-lens); upstream attribution and the MIT license are preserved. This is not an official DeepSeek plugin. **0.4.0-beta.2 is a prerelease.**
+A community DeepSeek Harness plugin with AI chat on the left and a selectable PDF on the right. Derived from [Cite Lens](https://github.com/adithyanraj03/dsh-cite-lens); upstream attribution and the MIT license are preserved. This is not an official DeepSeek plugin. **0.5.0-beta.1 is a prerelease.**
 
 [中文](README.md) · [Downloads](https://github.com/jinxiao123580-hub/dsh-articlereading/releases) · [Validation](docs/VALIDATION.md)
 
@@ -19,3 +19,6 @@ The preset adds a paper-questioning persona without enabling extra filesystem, s
 Logic tests and isolated-browser checks cover import and caching. The local compatibility ancestor completed a real-provider 612-sentence translation in official Desktop, retained the cache across a full quit/relaunch, returned cached selection translations, and passed a second PDF import and a real-answer citation jump with passage highlighting. The public namespace and portable storage path have not been separately installed for native testing. See the validation report before relying on this prerelease.
 
 Build with Node.js 22.13+: `npm ci --ignore-scripts`, `npm run build`, `npm test`, `npm run check:package`, `npm pack --ignore-scripts`. Runtime React is supplied by DSH. See [third-party notices](THIRD_PARTY_NOTICES.md) for licensing.
+
+
+PDF annotations: select text and choose 标黄 (highlight) or 笔记 (note). The 笔记与标黄 panel lists annotations, edits/deletes this plugin's entries, adds page-level sticky notes and exports the PDF. Changes are saved into the **imported PDF copy**, not the pre-import source file. Standard Highlight/Text annotations and Unicode Contents remain visible to other annotation-capable readers. Bounded original/previous backups are kept. Existing third-party annotations are preserved and read-only in the panel. Encrypted and digitally signed PDFs are not modified; select within one page for each highlight.

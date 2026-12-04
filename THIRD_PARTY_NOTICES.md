@@ -14,3 +14,6 @@ The maintained fork adds a dedicated paper-reading preset, local PDF import and 
 **esbuild** is a build-time dependency (MIT) and is not shipped as a runtime dependency. **React** is supplied by DSH and is not bundled. DSH itself is not redistributed.
 
 MinerU is an optional remote OCR service, not redistributed software. Its API documentation is https://mineru.net/apiManage/docs . No permanent free quota is promised.
+
+
+**pdf-lib** 1.17.1 is bundled into `lib/annotations.js` for standard PDF Highlight/Text annotations. MIT, Andrew Dillon. Its bundled dependencies are @pdf-lib/standard-fonts (MIT), @pdf-lib/upng (MIT), pako (MIT/Zlib) and tslib (0BSD). Their distributed notices are retained in `licenses/pdf-*.txt`. Source: https://github.com/Hopding/pdf-lib . No external PDF editing service is used.

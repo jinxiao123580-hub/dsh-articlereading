@@ -1,3 +1,4 @@
+import {registerAnnotations} from '../lib/annotations.js';
 import {mkdirSync,readFileSync,writeFileSync,existsSync} from 'node:fs';
 import {dirname,join} from 'node:path';
 import {homedir} from 'node:os';
@@ -8,7 +9,7 @@ export const paperDirectory=config=>dirname(config.stateFile||join(process.env.D
 const safeName=name=>String(name||'paper.pdf').replace(/[\\/:*?"<>|\[\]\x00-\x1f]/g,'_').slice(0,140).replace(/\.pdf$/i,'')+'.pdf';
 const load=path=>{try{return JSON.parse(readFileSync(path,'utf8'));}catch{return null;}};
 export function registerPaperFeatures(ctx,config,model){
- const root=paperDirectory(config);const cache=createPaperCache(join(root,'translation-cache'),{selection:()=>ctx.agentDefaultModel?.currentSelection(),...model});
+ const root=paperDirectory(config);registerAnnotations(ctx,{root,base:BASE,marker:'x-dsh-articlereading'});const cache=createPaperCache(join(root,'translation-cache'),{selection:()=>ctx.agentDefaultModel?.currentSelection(),...model});
  ctx.effect?.(()=>()=>cache.close(),'dsh-articlereading: translation jobs');
  const register=(name,handler)=>ctx.connection.fetch.register({path:BASE+name,methods:['POST'],requestBody:'buffered',fetch:async request=>{
   if(request.headers.get('x-dsh-articlereading')!=='1')return json({error:'请使用论文阅读界面。'},403);

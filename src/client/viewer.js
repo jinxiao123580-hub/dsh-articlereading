@@ -542,5 +542,7 @@ export function selectionInPdf(selection, root) {
     }))
     .filter((b) => b.x > -0.05 && b.x < 1.05 && b.y > -0.05 && b.y < 1.05 && b.w < 1.1);
   const rect = range.getBoundingClientRect();
-  return { page: Number(pageEl.dataset.page), text, boxes, rect };
+  const endNode=range.endContainer.nodeType===1?range.endContainer:range.endContainer.parentElement;
+  const endPage=Number(endNode?.closest?.('.dpa-page')?.dataset.page)||Number(pageEl.dataset.page);
+  return { page: Number(pageEl.dataset.page), endPage, text, boxes, rect };
 }

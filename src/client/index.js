@@ -7,6 +7,7 @@
 // [p.N] get those citations turned into links that jump the PDF.
 
 import React from 'react';
+import {usePdfNotes,NOTES_CSS} from './annotations.js';
 import {registerPaperMode,paperRequest,paperIdForAddress,isPaperMode,activeSession} from './paper-mode.js';
 import { PdfView, selectionInPdf } from './viewer.js';
 import { selectionEnds, dragSelectionEnd, adjustByKey } from './selection.js';
@@ -86,7 +87,7 @@ const CSS = [
   // start of its line, which showed as blue stripes in the left margin.
   '.dpa-page .textLayer span::selection{background:rgba(37,99,235,.32);color:transparent}',
   '.dpa-page .textLayer br::selection{background:transparent}',
-].join('\n');
+].join('\n')+'\n'+NOTES_CSS;
 
 function ensureStyle() {
   if (typeof document === 'undefined') return;
@@ -206,7 +207,9 @@ const memory = {
 
 function PdfAskBody(props) {
   ensureStyle();
-  const bytes = props.content && props.content.kind === 'bytes' ? props.content.data : undefined;
+  const sourceBytes = props.content && props.content.kind === 'bytes' ? props.content.data : undefined;
+  const [editedBytes,setEditedBytes]=useState(null);
+  const bytes=editedBytes??sourceBytes;
   const address = String(props.resourceAddress ?? '');
   const file = fileNameOf(address);
 
@@ -224,6 +227,8 @@ function PdfAskBody(props) {
   const say = useCallback((text, error = false) => {
     setNote({ text, error, at: Date.now() });
   }, []);
+  const pdfNotes=usePdfNotes({address,viewRef,onReload:bytes=>{setEditedBytes(bytes);setPop(null);setEnds(null);},say});
+  useEffect(()=>setEditedBytes(null),[address]);
   const [imageMode,setImageMode]=useState(false);const imageEpoch=useRef(0);
   useEffect(()=>{if(!feature?.blob)return;const url=URL.createObjectURL(feature.blob);setImageUrl(url);return()=>URL.revokeObjectURL(url);},[feature?.blob]);
   const [imageUrl,setImageUrl]=useState(null);
@@ -461,6 +466,8 @@ function PdfAskBody(props) {
   const send = (action) => {
     if (!pop) return;
     if(action==='translate'){translateSelection();return;}
+    if(action==='highlight'){pdfNotes.highlight(pop);return;}
+    if(action==='note'){pdfNotes.note(pop);return;}
     const block = formatQuote({ file: pathOfAddress(address), page: pop.page, text: pop.text, action })+'\n\n请用中文回答；仅引用实际读取的原文，不要猜测页码或引文。';
     registry.remember(address, pop.page, pop.boxes);
     const result = rootCtx ? insertIntoChat(rootCtx, block, currentSessionId(rootCtx)) : { ok: false, reason: 'the plugin is not mounted' };
@@ -485,7 +492,7 @@ function PdfAskBody(props) {
 
   const popStyle = pop
     ? (() => {
-        const width = 290;
+        const width = 400;
         const left = Math.max(8, Math.min(window.innerWidth - width - 8, pop.rect.left + pop.rect.width / 2 - width / 2));
         const above = pop.rect.top - 52;
         return { left: `${left}px`, top: `${above > 8 ? above : pop.rect.bottom + 8}px` };
@@ -522,7 +529,7 @@ function PdfAskBody(props) {
     ),
     status.phase === 'loading' ? h('div', { className: 'dpa-center' }, '正在打开 PDF…') : null,
     status.phase === 'error' ? h('div', { className: 'dpa-center' }, `PDF 打开失败： ${status.message}`) : null,
-    h('div',{className:'dpa-pretranslate'},h('span',{role:'status'},pretranslation?(pretranslation.phase==='extracting'?'正在提取正文…':pretranslation.phase==='done'?`全文译文已缓存 ${pretranslation.done}/${pretranslation.total} 句`:`预翻译 ${pretranslation.done||0}/${pretranslation.total||0} 句${pretranslation.phase==='paused'?' · 已暂停':''}`):'全文预翻译后，划词优先读取缓存'),pretranslation?.total?h('progress',{max:pretranslation.total,value:pretranslation.done}):null,h('button',{type:'button',disabled:!ready||pretranslation?.phase==='extracting',onClick:()=>pretranslation?.phase==='running'?paperRequest('/paper/pause',{docId}).then(setPretranslation):preparePaper()},pretranslation?.phase==='running'?'暂停':pretranslation?.phase==='done'?'检查缓存':'全文预翻译'),pretranslation?.error?h('span',null,pretranslation.error):null),
+    h('div',{className:'dpa-pretranslate'},h('button',{type:'button',disabled:!ready||pdfNotes.busy,onClick:()=>{closeFeature();pdfNotes.open();}},'笔记与标黄'),h('span',{role:'status'},pretranslation?(pretranslation.phase==='extracting'?'正在提取正文…':pretranslation.phase==='done'?`全文译文已缓存 ${pretranslation.done}/${pretranslation.total} 句`:`预翻译 ${pretranslation.done||0}/${pretranslation.total||0} 句${pretranslation.phase==='paused'?' · 已暂停':''}`):'全文预翻译后，划词优先读取缓存'),pretranslation?.total?h('progress',{max:pretranslation.total,value:pretranslation.done}):null,h('button',{type:'button',disabled:!ready||pretranslation?.phase==='extracting',onClick:()=>pretranslation?.phase==='running'?paperRequest('/paper/pause',{docId}).then(setPretranslation):preparePaper()},pretranslation?.phase==='running'?'暂停':pretranslation?.phase==='done'?'检查缓存':'全文预翻译'),pretranslation?.error?h('span',null,pretranslation.error):null),
     h('div', { className: 'dpa-pages', ref: pagesRef }),
     feature?h('section',{role:'dialog','aria-label':feature.kind==='image'?'图片选择':feature.kind==='ocr'?'当前页 OCR':'选文翻译',className:'dpa-feature'},
       h('div',{className:'dpa-feature-head'},h('strong',null,(feature.kind==='image'?'已选图片':feature.kind==='ocr'?(feature.box?'图片 OCR':'本页 OCR'):'选文翻译')+' · 第 '+feature.page+' 页'),h('button',{type:'button',onClick:closeFeature},'关闭')),
@@ -536,6 +543,7 @@ function PdfAskBody(props) {
       feature.phase==='done'?h('button',{type:'button',onClick:()=>{const block=feature.kind==='ocr'?`以下为 PDF 第 ${feature.page} 页的 OCR 文字，可能有识别误差，请核对原图；回答可引用 [${pathOfAddress(address)} p.${feature.page}]。\n\n${feature.text}\n\n问题：`:`第 ${feature.page} 页选文：${feature.source}\n\n译文：${feature.text}\n\n问题：`;const result=insertIntoChat(rootCtx,block,currentSessionId(rootCtx));if(result.ok)say('已加入左侧输入框，确认后发送');else say(result.reason,true);}},'加入左侧提问'):null,
     ):null,
 
+    pdfNotes.panel,
     ends
       ? [
           h('div', {
@@ -558,10 +566,11 @@ function PdfAskBody(props) {
       ? h(
           'div',
           { className: 'dpa-pop', style: popStyle, role: 'toolbar', 'aria-label': '选文提问' },
-          Object.entries(ACTIONS).map(([key, action]) =>
+          Object.entries({...ACTIONS,highlight:{label:'标黄',title:'保存标准高亮到当前 PDF'},note:{label:'笔记',title:'为选文添加笔记并保存到 PDF'}}).map(([key, action]) =>
             h('button', {
               key,
               type: 'button',
+              disabled:pdfNotes.busy,
               className: key === 'quote' ? 'dpa-primary' : '',
               title: action.title,
               onMouseDown: (event) => event.preventDefault(), // keep the selection

@@ -1,8 +1,9 @@
-Fix PDF import/open failures in the paper-reading mode.
+Add PDF-native highlights and notes.
 
-- Match native DSH document tabs: absolute files are opened through the current session resource scope.
-- Convert legacy absolute resource links, preserve Windows/POSIX/UNC paths and improve reopen error messages.
-- 32 logic tests pass; browser import tests now enforce the native session-only tab contract.
-- The local ancestor successfully reopened an imported PDF in official Desktop, started real-provider preparation for 612 sentences, and returned cached Chinese text on repeated selection. All 612 sentences subsequently completed; a full quit/relaunch retained the cache and selection lookup hit it. A second PDF import and a real-answer citation jump to page 3 with yellow passage highlighting also passed in the local ancestor.
+- Select text to save a standard Highlight annotation, with optional Chinese notes.
+- Add page-level Text sticky notes; list, edit and delete plugin annotations.
+- Save into the imported PDF copy with bounded original/previous backups and conflict detection; export the annotated PDF.
+- Preserve existing PDF content, links and annotations. Rotation/CropBox coordinates are tested; encrypted/signed PDFs are rejected.
+- 37 logic checks and 19 supplementary local browser checks pass. PDF.js and independent PyMuPDF both read the saved Chinese notes; independent rendering shows the persistent highlights and sticky-note icon. The local compatibility package also passed native Desktop highlight/note saving and WPS PDF display of the saved highlight and Chinese note.
 
-Download the `.tgz`, install through the official DSH Desktop plugin manager, enable both components and restart. Do not enable upstream Cite Lens at the same time. Translation and confirmed OCR use remote providers; see the README and validation report. This remains a beta.
+Download the `.tgz`, install through the official DSH Desktop plugin manager, enable both components and restart. Do not enable upstream Cite Lens at the same time. Translation and confirmed OCR use remote providers; PDF annotation editing stays local.

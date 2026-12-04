@@ -44,3 +44,5 @@ ${body}
 `;
 writeFileSync(join(here, 'lib/client.js'), wrapped);
 console.log(`lib/client.js ${(wrapped.length / 1024).toFixed(0)} KB`);
+
+await esbuild.build({entryPoints:[join(here,'src/annotations.js')],outfile:join(here,'lib/annotations.js'),bundle:true,platform:'node',format:'esm',target:'node22',minify:true,legalComments:'none'});

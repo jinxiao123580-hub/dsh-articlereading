@@ -2,7 +2,7 @@
 
 在 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 中，用 **左侧 AI + 右侧 PDF** 阅读论文。
 
-这是基于 [Cite Lens](https://github.com/adithyanraj03/dsh-cite-lens) 扩展的社区项目，保留原作者与许可证。不是 DeepSeek 官方插件。当前为 **0.4.0-beta.2 预发布版**。
+这是基于 [Cite Lens](https://github.com/adithyanraj03/dsh-cite-lens) 扩展的社区项目，保留原作者与许可证。不是 DeepSeek 官方插件。当前为 **0.5.0-beta.1 预发布版**。
 
 [English](README.en.md) · [安装包](https://github.com/jinxiao123580-hub/dsh-articlereading/releases) · [验证范围](docs/VALIDATION.md) · [上游与许可证](THIRD_PARTY_NOTICES.md)
 
@@ -25,7 +25,7 @@
 
 要求：使用当前版本的官方 DSH Desktop。开发及本机入口验证使用 **0.2.2-rc.5**；更高版本仍需自行核对兼容性。源码构建需要 Node.js 22.13+。
 
-1. 从 [Releases](https://github.com/jinxiao123580-hub/dsh-articlereading/releases) 下载 `dsh-articlereading-0.4.0-beta.2.tgz`。
+1. 从 [Releases](https://github.com/jinxiao123580-hub/dsh-articlereading/releases) 下载 `dsh-articlereading-0.5.0-beta.1.tgz`。
 2. DSH → 插件 → 添加插件的下拉菜单 → 安装第三方插件，填写下载文件的绝对路径；也可以使用 `file:` 路径。
 3. 安装后启用其中的阅读器和 Agent 预设组件，**完整退出并重新打开 DSH**。
 4. 新建会话，将“标准模式”切换为“论文阅读”，导入 PDF。
@@ -64,3 +64,12 @@ npm pack --ignore-scripts
 编辑 `src/` 后重新构建 `lib/client.js`。React 由 DSH 提供；构建工具和 PDF.js 是开发依赖，安装包没有额外的运行时 npm 依赖。测试使用合成内容，不附带论文、聊天历史、密钥或本机缓存。
 
 欢迎通过 [Issues](https://github.com/jinxiao123580-hub/dsh-articlereading/issues) 和 PR 反馈。请附 DSH 版本、复现步骤和经过脱敏的错误，不要上传私密论文或配置文件。
+
+
+## 标黄与笔记
+
+选中文字后点击“标黄”，或点击“笔记”写下内容并保存。上方“笔记与标黄”可查看、编辑、删除本插件批注，也可为当前页添加便笺。“导出 PDF”下载包含批注的文件。
+
+更改直接写入当前**已导入的 PDF 副本**，不是只存浏览器；导入前的来源文件不会跟着改变。高亮是标准 `/Highlight`，笔记写入 Unicode `/Contents`，页级便笺是标准 `/Text`。其他支持 PDF 批注的阅读器可以显示它们，笔记正文通常在批注面板或弹窗中查看。
+
+保存前保留 `backups/original.pdf`（首次写入前）与 `backups/previous.pdf`（上一版），避免每条笔记都复制整份论文。若 PDF 被其他程序改动，请刷新后再编辑。暂不写入加密或带数字签名的 PDF。一次标黄在同一页内选择，多页请逐页标记。现有其他阅读器批注保留并在列表中只读显示。

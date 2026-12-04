@@ -1,6 +1,6 @@
 # Validation scope
 
-Date: 2026-12-04. Public package: `dsh-articlereading@0.4.0-beta.2`.
+Date: 2026-12-04. Public package: `dsh-articlereading@0.5.0-beta.1`.
 
 ## Automated checks
 
@@ -17,3 +17,8 @@ On official DSH Desktop 0.2.2-rc.5, the ancestor's PDF selection, translation, r
 ## Reporting problems
 
 Include the package and DSH versions, precise steps, whether the document is scanned, the cache status shown, and a redacted error. Do not include credentials, private papers, profile directories or chat exports.
+
+
+## PDF annotation checks (0.5)
+
+37 unit checks include standard annotation parsing by PDF.js, Unicode note round-trips, update/delete preservation of original links/text/metadata, rotated CropBox geometry, stale-write rejection, bounded backups, signed-document refusal and path/route validation. The local isolated browser suite passed 19 checks, exercising the real annotation host implementation (no mocked annotation saves), full UI editing, export byte equality and reload without sidecar note state. It uses an external test paper kept out of this repository. Independent PyMuPDF parsing found two Highlight annotations and one Text annotation with intact Chinese contents, and rendered the saved PDF with permanent highlights and the note icon. The local compatibility package was installed through the official Desktop manager and fully restarted. A dedicated local demo PDF was imported; selecting a word and choosing highlight wrote a standard annotation, and the native note editor saved its Chinese contents. WPS PDF then opened that same file, displayed the persistent yellow highlight, and showed the identical Chinese note when clicked. No test notes were written into the user's research papers. The installed client, host annotation bundle and paper routes matched the reviewed build hashes. The independent public package namespace still has no separate native installation test.
