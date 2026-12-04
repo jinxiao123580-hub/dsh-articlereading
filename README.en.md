@@ -16,6 +16,6 @@ Short selections show the cached translation of their containing sentence; use t
 
 The preset adds a paper-questioning persona without enabling extra filesystem, shell or web-search tools. As with any third-party plugin, its code runs with host permissions.
 
-Logic tests and isolated-browser checks cover import and caching. The mode entry was verified in official Desktop, but the complete real-provider import-to-full-cache flow is still awaiting end-to-end verification. See the validation report before relying on this prerelease.
+Logic tests and isolated-browser checks cover import and caching. The local compatibility ancestor completed a real-provider 612-sentence translation in official Desktop, retained the cache across a full quit/relaunch, returned cached selection translations, and passed a second PDF import and a real-answer citation jump with passage highlighting. The public namespace and portable storage path have not been separately installed for native testing. See the validation report before relying on this prerelease.
 
 Build with Node.js 22.13+: `npm ci --ignore-scripts`, `npm run build`, `npm test`, `npm run check:package`, `npm pack --ignore-scripts`. Runtime React is supplied by DSH. See [third-party notices](THIRD_PARTY_NOTICES.md) for licensing.
