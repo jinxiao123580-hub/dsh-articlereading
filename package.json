@@ -1,6 +1,6 @@
 {
   "name": "dsh-articlereading",
-  "version": "0.4.0-beta.1",
+  "version": "0.4.0-beta.2",
   "description": "DeepSeek Harness 论文阅读模式：PDF 问答、出处跳转、图片选择和持久全文预翻译缓存。",
   "icon": "assets/icon.png",
   "type": "module",

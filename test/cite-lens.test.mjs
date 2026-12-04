@@ -155,9 +155,10 @@ test('a named citation finds its chat on both dsh lines, and says so when there 
   assert.equal(client.exports.openPdf(withChat({ ids: [], byId: {}, phase: 'ready' }, 's-screen'), 'paper/main.pdf'), true);
   assert.equal(opened.at(-1), 'dsh-resource://file/session/s-screen/paper/main.pdf', 'subpaths survive');
 
-  // An absolute path needs no chat at all.
-  assert.equal(client.exports.openPdf(withChat({ ids: [], byId: {}, phase: 'ready' }), 'C:/papers/main.pdf'), true);
-  assert.equal(opened.at(-1), 'dsh-resource://file/absolute/C%3A/papers/main.pdf');
+  // Native document tabs claim only session resources, including absolute paths.
+  assert.equal(client.exports.openPdf(withChat({ids:['s-screen'],byId:{},phase:'ready'},'s-screen'),'C:/papers/main.pdf'),true);
+  assert.equal(opened.at(-1),'dsh-resource://file/session/s-screen/C:/papers/main.pdf');
+  assert.equal(client.exports.openPdf(withChat({ids:[],byId:{},phase:'ready'}),'C:/papers/main.pdf'),false);
 
   // No chat anywhere: false, so the click can explain itself instead of opening nothing.
   assert.equal(client.exports.openPdf(withChat({ ids: [], byId: {}, phase: 'ready' }), 'main.pdf'), false);
@@ -208,4 +209,12 @@ test('DSH 0.2.x selection uses the mounted session without the removed list.curr
 });
 test('header-provided session is used when the side panel has not mounted',()=>{
  const {ctx,writes}=fakeCtx();ctx.sessions.list.getSnapshot=()=>({ids:['s1']});assert.deepEqual(insertIntoChat(ctx,'selection','s1'),{ok:true});assert.equal(writes.length,1);
+});
+
+test('native PDF open uses session scope for absolute Windows, POSIX and UNC imports',()=>{
+ const client=loadClient(),opened=[];const ctx={sessions:{list:{getSnapshot:()=>({ids:['chat'],byId:{}})}},sidebarRight:{mounted:{getSnapshot:()=> 'chat'},openResource:address=>{assert.match(address,/^dsh-resource:\/\/file\/session\/chat\//,'native textDefinition rejects absolute-scope addresses');opened.push(address);}}};
+ assert.equal(client.exports.openPdf(ctx,'D:/papers/图表 test.pdf'),true);assert.equal(opened.pop(),'dsh-resource://file/session/chat/D:/papers/%E5%9B%BE%E8%A1%A8%20test.pdf');
+ assert.equal(client.exports.addressFor('/tmp/paper.pdf','chat'),'dsh-resource://file/session/chat//tmp/paper.pdf');
+ assert.equal(client.exports.addressFor('//server/share/paper.pdf','chat'),'dsh-resource://file/session/chat///server/share/paper.pdf');
+ assert.equal(client.exports.openPdf(ctx,'dsh-resource://file/absolute/D%3A/papers/legacy.pdf'),true);assert.equal(opened.pop(),'dsh-resource://file/session/chat/D:/papers/legacy.pdf');
 });

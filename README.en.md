@@ -1,6 +1,6 @@
 # DSH Article Reading
 
-A community DeepSeek Harness plugin with AI chat on the left and a selectable PDF on the right. Derived from [Cite Lens](https://github.com/adithyanraj03/dsh-cite-lens); upstream attribution and the MIT license are preserved. This is not an official DeepSeek plugin. **0.4.0-beta.1 is a prerelease.**
+A community DeepSeek Harness plugin with AI chat on the left and a selectable PDF on the right. Derived from [Cite Lens](https://github.com/adithyanraj03/dsh-cite-lens); upstream attribution and the MIT license are preserved. This is not an official DeepSeek plugin. **0.4.0-beta.2 is a prerelease.**
 
 [中文](README.md) · [Downloads](https://github.com/jinxiao123580-hub/dsh-articlereading/releases) · [Validation](docs/VALIDATION.md)
 

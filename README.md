@@ -2,7 +2,7 @@
 
 在 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 中，用 **左侧 AI + 右侧 PDF** 阅读论文。
 
-这是基于 [Cite Lens](https://github.com/adithyanraj03/dsh-cite-lens) 扩展的社区项目，保留原作者与许可证。不是 DeepSeek 官方插件。当前为 **0.4.0-beta.1 预发布版**。
+这是基于 [Cite Lens](https://github.com/adithyanraj03/dsh-cite-lens) 扩展的社区项目，保留原作者与许可证。不是 DeepSeek 官方插件。当前为 **0.4.0-beta.2 预发布版**。
 
 [English](README.en.md) · [安装包](https://github.com/jinxiao123580-hub/dsh-articlereading/releases) · [验证范围](docs/VALIDATION.md) · [上游与许可证](THIRD_PARTY_NOTICES.md)
 
@@ -25,7 +25,7 @@
 
 要求：使用当前版本的官方 DSH Desktop。开发及本机入口验证使用 **0.2.2-rc.5**；更高版本仍需自行核对兼容性。源码构建需要 Node.js 22.13+。
 
-1. 从 [Releases](https://github.com/jinxiao123580-hub/dsh-articlereading/releases) 下载 `dsh-articlereading-0.4.0-beta.1.tgz`。
+1. 从 [Releases](https://github.com/jinxiao123580-hub/dsh-articlereading/releases) 下载 `dsh-articlereading-0.4.0-beta.2.tgz`。
 2. DSH → 插件 → 添加插件的下拉菜单 → 安装第三方插件，填写下载文件的绝对路径；也可以使用 `file:` 路径。
 3. 安装后启用其中的阅读器和 Agent 预设组件，**完整退出并重新打开 DSH**。
 4. 新建会话，将“标准模式”切换为“论文阅读”，导入 PDF。
@@ -49,7 +49,7 @@
 - 扫描页没有原生文字时，不会伪称“全文已译”；需按需 OCR。OCR 的段落坐标不可靠，因此只保证来源页码，复杂公式/表格仍需核对。
 - 图片自动边界识别适用于常见嵌入图片；完整流程图、曲线图和多个子图可以拖框截取。
 - 缓存句子翻译并非精确词语对齐，引用链接也不能替代检查模型引文是否真实。
-- 专用模式的入口已在官方 Desktop 中确认；导入/全文缓存流程通过隔离浏览器与逻辑测试，**完整真实模型端到端验收仍待完成**。详情见 [验证记录](docs/VALIDATION.md)。
+- 专用模式入口与已导入 PDF 的打开已在官方 Desktop 中确认，真实预翻译任务可启动；缓存流程通过隔离浏览器与逻辑测试，**全文完成与持久缓存 UI 的完整真实模型验收仍待完成**。详情见 [验证记录](docs/VALIDATION.md)。
 
 ## 开发
 

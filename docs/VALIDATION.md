@@ -1,6 +1,6 @@
 # Validation scope
 
-Date: 2026-12-04. Public package: `dsh-articlereading@0.4.0-beta.1`.
+Date: 2026-12-04. Public package: `dsh-articlereading@0.4.0-beta.2`.
 
 ## Automated checks
 
@@ -12,7 +12,7 @@ The local ancestor also passed 14 isolated-browser checks covering split layout,
 
 On official DSH Desktop 0.2.2-rc.5, the ancestor's PDF selection, translation, real image attachment/question response, citation jumps and v4 attribution fix were observed working. The dedicated “论文阅读” preset and import panel were also observed in the official mode selector.
 
-**Not yet verified:** the complete dedicated-mode PDF import → real-provider whole-paper translation → persistent cache lookup flow. Native file-dialog automation prevented that final acceptance step. This prerelease does not claim that end-to-end check passed. The public namespace and portable-path adaptation are covered by the public logic/build/package checks, not an additional installed native run.
+**Import fix in beta.2:** an imported PDF outside the chat workspace was successfully reopened in the official Desktop using the native session-file contract, and background preparation started for 612 sentences. This removes the observed `no registered tab type claims` failure. Complete real-provider whole-paper completion and persistent-cache UI lookup verification are still pending. The public namespace and portable-path adaptation are covered by the public logic/build/package checks, not a separate installed public-package run.
 
 ## Reporting problems
 

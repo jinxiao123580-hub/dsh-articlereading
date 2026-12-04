@@ -1,10 +1,8 @@
-Community prerelease based on Cite Lens, with original MIT attribution preserved.
+Fix PDF import/open failures in the paper-reading mode.
 
-- Dedicated paper-reading mode, PDF import/drop/paste and source-grounded questions.
-- Text and figure selection, clickable citations and confirmed OCR.
-- Background whole-paper translation with persistent sentence caches and pause/resume.
-- Current DSH session/v4 message-source compatibility and portable data directories.
+- Match native DSH document tabs: absolute files are opened through the current session resource scope.
+- Convert legacy absolute resource links, preserve Windows/POSIX/UNC paths and improve reopen error messages.
+- 32 logic tests pass; browser import tests now enforce the native session-only tab contract.
+- The local ancestor successfully reopened an imported PDF in official Desktop and started background preparation for 612 sentences. Whole-paper provider completion remains under validation.
 
-Install the attached `.tgz` through official DSH Desktop's third-party plugin manager, enable both components and fully restart DSH. Do not enable upstream Cite Lens at the same time.
-
-The build and 31 logic tests pass. Full real-provider dedicated-mode import-to-cache acceptance remains pending; this is a beta. Translation sends text to the configured DSH model, and confirmed OCR sends a page/crop to MinerU. See the README and validation report before installing.
+Download the `.tgz`, install through the official DSH Desktop plugin manager, enable both components and restart. Do not enable upstream Cite Lens at the same time. Translation and confirmed OCR use remote providers; see the README and validation report. This remains a beta.

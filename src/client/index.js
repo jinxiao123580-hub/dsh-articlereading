@@ -120,13 +120,17 @@ export function pathOfAddress(address) {
 
 /** The Files-tab address for a cited path: absolute as is, otherwise relative to the current chat's workspace. */
 export function addressFor(path, sessionId) {
-  const clean = String(path ?? '').replace(/\\/g, '/');
-  const enc = (parts) => parts.filter((p) => p !== '' && p !== '.').map(encodeURIComponent).join('/');
-  if (/^[A-Za-z]:\//.test(clean)) return `dsh-resource://file/absolute/${enc(clean.split('/'))}`;
-  if (clean.startsWith('//')) return `dsh-resource://file/absolute//${enc(clean.slice(2).split('/'))}`;
-  if (clean.startsWith('/')) return `dsh-resource://file/absolute/${enc(clean.split('/'))}`;
-  if (!sessionId) return undefined;
-  return `dsh-resource://file/session/${encodeURIComponent(sessionId)}/${enc(clean.split('/'))}`;
+  const clean=String(path??'').replace(/\\/g,'/').replace(/^(?:\.\/)+/,'');
+  const encode=value=>value.split('/').map(part=>encodeURIComponent(part).replace(/%3A/gi,':')).join('/');
+  // Current DSH document tabs only claim session-scoped file resources, even
+  // when the path is absolute or outside the workspace. This matches Files.
+  if(sessionId)return `dsh-resource://file/session/${encodeURIComponent(sessionId)}/${encode(clean)}`;
+  // Legacy representation is useful to decode old stored addresses, but current
+  // openPdf requires a live chat before handing a file to the native sidebar.
+  if(/^[A-Za-z]:\//.test(clean))return `dsh-resource://file/absolute/${encode(clean)}`;
+  if(clean.startsWith('//'))return `dsh-resource://file/absolute/${encode(clean)}`;
+  if(clean.startsWith('/'))return `dsh-resource://file/absolute/${encode(clean.slice(1))}`;
+  return undefined;
 }
 
 /**
@@ -158,10 +162,14 @@ export function currentSessionId(ctx) {
 /** Ask dsh to open (or reveal) a PDF in the Files tab. False when it cannot be addressed. */
 export function openPdf(ctx, fileOrAddress) {
   try {
-    let address = fileOrAddress;
-    if (!String(address).startsWith('dsh-resource://')) {
-      address = addressFor(fileOrAddress, currentSessionId(ctx));
-    }
+    const sessionId=currentSessionId(ctx);
+    if(!sessionId)return false;
+    let address=fileOrAddress;
+    if(String(address).startsWith('dsh-resource://file/absolute/')){
+      const prefix='dsh-resource://file/absolute/';let path=String(address).slice(prefix.length).split('/').map(decodeURIComponent).join('/');
+      if(!/^[A-Za-z]:\//.test(path)&&!path.startsWith('//'))path='/'+path;
+      address=addressFor(path,sessionId);
+    }else if(!String(address).startsWith('dsh-resource://'))address=addressFor(fileOrAddress,sessionId);
     if (!address) return false;
     ctx.sidebarRight.openResource(address);
     return true;

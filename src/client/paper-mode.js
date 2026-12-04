@@ -47,7 +47,7 @@ export function PaperModeDock({ctx,sessionId,addressFor}){
  if(!active)return null;
  return h('section',{className:'dpa-paper-dock','aria-label':'论文阅读模式'},
   h('div',null,h('strong',null,'论文阅读'),h('span',null,paper?' · '+paper.name:' · 拖入或粘贴 PDF，开始阅读')),
-  h('div',{className:'dpa-image-actions'},h('button',{type:'button',disabled:busy,onClick:()=>input.current?.click()},paper?'换一篇论文':'导入论文'),paper?h('button',{type:'button',onClick:()=>open(paper)},'打开论文'):null),
+  h('div',{className:'dpa-image-actions'},h('button',{type:'button',disabled:busy,onClick:()=>input.current?.click()},paper?'换一篇论文':'导入论文'),paper?h('button',{type:'button',onClick:()=>{try{open(paper);setMessage('已打开论文。');}catch{setMessage('论文已保存，但右侧预览未能打开。请重试或重启 DSH。');}}},'打开论文'):null),
   h('input',{ref:input,type:'file',accept:'.pdf,application/pdf',hidden:true,'aria-label':'选择论文 PDF',onChange:e=>{importFile(e.target.files?.[0]);e.target.value='';}}),
   h('p',{role:'status'},message||'导入后用 DSH 默认模型预翻译，可暂停；划词优先显示本地缓存的所在句译文。'));
 }
