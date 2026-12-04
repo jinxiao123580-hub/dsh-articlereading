@@ -1,0 +1,83 @@
+{
+  "name": "dsh-articlereading",
+  "version": "0.4.0-beta.1",
+  "description": "DeepSeek Harness 论文阅读模式：PDF 问答、出处跳转、图片选择和持久全文预翻译缓存。",
+  "icon": "assets/icon.png",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./client": "./lib/client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src/index.js",
+    "lib",
+    "cordis.patch.yml",
+    "package.json",
+    "README.md",
+    "LICENSE",
+    "dsh.plugin.json",
+    "assets/icon.png",
+    "src/features.js",
+    "src/papers.js",
+    "src/paper-cache.js",
+    "README.en.md",
+    "THIRD_PARTY_NOTICES.md",
+    "licenses/"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test \"test/*.test.mjs\"",
+    "prepack": "node build.mjs",
+    "check:package": "node scripts/check-package.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-session",
+        "@deepseek-ai/dsh-client-ui-sidebar-documentpreview",
+        "@deepseek-ai/dsh-client-ui-sidebar-right"
+      ],
+      "external": []
+    }
+  },
+  "engines": {
+    "node": ">=22.13.0",
+    "dsh": ">=0.2.2-rc.5"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "dsh",
+    "deepseek-harness",
+    "pdf",
+    "citations",
+    "latex",
+    "research",
+    "papers"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jinxiao123580-hub/dsh-articlereading.git"
+  },
+  "homepage": "https://github.com/jinxiao123580-hub/dsh-articlereading",
+  "bugs": {
+    "url": "https://github.com/jinxiao123580-hub/dsh-articlereading/issues"
+  },
+  "author": "Adithya N Raj (adithyanraj03)",
+  "license": "MIT",
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "pdfjs-dist": "^6.4.299"
+  },
+  "contributors": [
+    "dsh-articlereading contributors"
+  ]
+}

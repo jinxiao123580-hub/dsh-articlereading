@@ -1,0 +1,14 @@
+node_modules/
+*.tgz
+*.log
+.env
+.env.*
+!.env.example
+data/
+translation-cache/
+papers/
+*.pdf
+coverage/
+.tmp-*/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,19 @@
+# Validation scope
+
+Date: 2026-12-04. Public package: `dsh-articlereading@0.4.0-beta.1`.
+
+## Automated checks
+
+The source includes portable logic tests with synthetic PDFs and mock providers. They exercise quoting and draft preservation; citation parsing; PDF.js extraction; active-session resolution; per-chat citation mode and v4 producer attribution; transform-aware image geometry and PNG attachment insertion; route authentication markers and input validation; OCR service URL constraints; persistent sentence-aligned cache reuse; precise-selection caching; partial-job resume; model separation; at-most-two concurrent requests; pause/resume; and imported-source context without additional file tools.
+
+The local ancestor also passed 14 isolated-browser checks covering split layout, selection translation, quote insertion, exact citation highlighting, bad-page warnings, confirmed OCR, real-PDF image/crop geometry, import/drop and eager eight-page preparation, repeated cache lookups and bounded idle activity. The host, translation and OCR responses in that browser fixture were mocked; it made no real provider calls. The fixture used an externally supplied paper that is deliberately not included in this public repository, so those checks are supplementary local evidence, not the public CI suite.
+
+## Native Desktop observations
+
+On official DSH Desktop 0.2.2-rc.5, the ancestor's PDF selection, translation, real image attachment/question response, citation jumps and v4 attribution fix were observed working. The dedicated “论文阅读” preset and import panel were also observed in the official mode selector.
+
+**Not yet verified:** the complete dedicated-mode PDF import → real-provider whole-paper translation → persistent cache lookup flow. Native file-dialog automation prevented that final acceptance step. This prerelease does not claim that end-to-end check passed. The public namespace and portable-path adaptation are covered by the public logic/build/package checks, not an additional installed native run.
+
+## Reporting problems
+
+Include the package and DSH versions, precise steps, whether the document is scanned, the cache status shown, and a redacted error. Do not include credentials, private papers, profile directories or chat exports.
