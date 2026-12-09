@@ -25,3 +25,10 @@ PDF annotations: select text and choose 标注 (highlight), one of five color sw
 
 
 Paper library: a native sidebar page with collections, subcollections, multiple membership, favorites, batch/folder import and search across original titles, generated Chinese names, summaries and keywords. New imports use the configured DSH model to generate cached Chinese metadata; existing records can be filled on demand. Model summaries use bounded extracted-text evidence and should be checked. The catalog is local; classification does not move PDF files. Reading sessions are reused per paper, and reimporting the original PDF under another filename preserves the existing annotated copy.
+
+
+## Hover focus and download handoff (0.7)
+
+The PDF toolbar includes **悬停放大** (hover focus). After a short mouse dwell, the hovered AI or PDF pane becomes wider. Text selection, image dragging and dialogs suspend changes; switching off restores the previous split and manual resizing takes precedence. Narrow/fullscreen/floating layouts stay manual. The current DSH 0.2.2 adapter reads its registered root layout handle and calls native width actions; unsupported hosts disable the adapter.
+
+The library's **导入下载结果** accepts successful PaperSearch JSON (including successful items in a partial batch), PDF Capture output, or an explicit local PDF path. The agent tool `article_library_import` offers the same handoff. Existing canonical annotated PDFs and translation caches are reused. Provenance and preprint status are retained. For scanned originals, prefer the whole-document searchable PDF; regional OCR remains supplementary evidence. This does not embed PaperSearch login/progress UI or automatically run OCR/downloads again.

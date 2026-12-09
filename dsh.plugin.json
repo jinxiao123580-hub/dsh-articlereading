@@ -1,6 +1,6 @@
 {
   "id": "dsh-articlereading",
-  "version": "0.6.0-beta.1",
+  "version": "0.7.0-beta.1",
   "main": "./src/index.js",
   "description": "DSH 论文库与阅读：分类管理、AI 中文标题与总结、PDF 问答、持久翻译和原生笔记。",
   "engines": {

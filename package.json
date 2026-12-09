@@ -1,6 +1,6 @@
 {
   "name": "dsh-articlereading",
-  "version": "0.6.0-beta.1",
+  "version": "0.7.0-beta.1",
   "description": "DSH 论文库与阅读：分类管理、AI 中文标题与总结、PDF 问答、持久翻译和原生笔记。",
   "icon": "assets/icon.png",
   "type": "module",
@@ -26,7 +26,8 @@
     "README.en.md",
     "THIRD_PARTY_NOTICES.md",
     "licenses/",
-    "src/library.js"
+    "src/library.js",
+    "src/download-import.js"
   ],
   "scripts": {
     "build": "node build.mjs",

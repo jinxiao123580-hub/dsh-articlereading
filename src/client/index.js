@@ -1,3 +1,4 @@
+import {mountFocus} from './focus-layout.js';
 // dsh-articlereading — browser half.
 //
 // Takes over .pdf in dsh's Files tab (a "plugin" priority preview ranks above
@@ -215,6 +216,9 @@ function PdfAskBody(props) {
   const file = fileNameOf(address);
 
   const rootRef = useRef(null);
+  const [hoverFocus,setHoverFocus]=useState(()=>{try{return localStorage.getItem('dpa-hover-focus')!=='off';}catch{return true;}});
+  const focusBusy=useRef(false);
+  useEffect(()=>{if(!hoverFocus)return;return mountFocus(rootCtx,rootRef.current,{blocked:()=>focusBusy.current,onUnavailable:()=>setHoverFocus(false)});},[hoverFocus,address]);
   const pagesRef = useRef(null);
   const viewRef = useRef(null);
   const [status, setStatus] = useState({ phase: 'loading' });
@@ -234,6 +238,7 @@ function PdfAskBody(props) {
   useEffect(()=>{if(!feature?.blob)return;const url=URL.createObjectURL(feature.blob);setImageUrl(url);return()=>URL.revokeObjectURL(url);},[feature?.blob]);
   const [imageUrl,setImageUrl]=useState(null);
   useEffect(()=>()=>featureAbort.current?.abort(),[]);
+  focusBusy.current=!!feature||!!pop||pdfNotes.busy;
   const closeFeature=()=>{imageEpoch.current++;featureAbort.current?.abort();setFeature(null);};
   const translateSelection=async(exact=false)=>{
     if(!pop)return;featureAbort.current?.abort();const ctrl=new AbortController();featureAbort.current=ctrl;const selected=pop;setFeature({kind:'translation',page:selected.page,source:selected.text,phase:'loading'});
@@ -530,7 +535,7 @@ function PdfAskBody(props) {
     ),
     status.phase === 'loading' ? h('div', { className: 'dpa-center' }, '正在打开 PDF…') : null,
     status.phase === 'error' ? h('div', { className: 'dpa-center' }, `PDF 打开失败： ${status.message}`) : null,
-    h('div',{className:'dpa-pretranslate'},h('button',{type:'button',disabled:!ready||pdfNotes.busy,onClick:()=>{closeFeature();pdfNotes.open();}},'标注与笔记'),h('button',{type:'button',disabled:!ready||pdfNotes.busy||!pdfNotes.canUndo,onClick:pdfNotes.undo},'撤销'),h('button',{type:'button',disabled:!ready||pdfNotes.busy||!pdfNotes.canRedo,onClick:pdfNotes.redo},'重做'),h('span',{role:'status'},pretranslation?(pretranslation.phase==='extracting'?'正在提取正文…':pretranslation.phase==='done'?`全文译文已缓存 ${pretranslation.done}/${pretranslation.total} 句`:`预翻译 ${pretranslation.done||0}/${pretranslation.total||0} 句${pretranslation.phase==='paused'?' · 已暂停':''}`):'全文预翻译后，划词优先读取缓存'),pretranslation?.total?h('progress',{max:pretranslation.total,value:pretranslation.done}):null,h('button',{type:'button',disabled:!ready||pretranslation?.phase==='extracting',onClick:()=>pretranslation?.phase==='running'?paperRequest('/paper/pause',{docId}).then(setPretranslation):preparePaper()},pretranslation?.phase==='running'?'暂停':pretranslation?.phase==='done'?'检查缓存':'全文预翻译'),pretranslation?.error?h('span',null,pretranslation.error):null),
+    h('div',{className:'dpa-pretranslate'},h('button',{type:'button','aria-pressed':hoverFocus,title:'鼠标停留后调整左右宽度；选文、拖图和弹窗期间暂停。关闭后恢复原宽度。',onClick:()=>setHoverFocus(v=>{try{localStorage.setItem('dpa-hover-focus',v?'off':'on');}catch{}return !v;})},hoverFocus?'悬停放大：开':'悬停放大：关'),h('button',{type:'button',disabled:!ready||pdfNotes.busy,onClick:()=>{closeFeature();pdfNotes.open();}},'标注与笔记'),h('button',{type:'button',disabled:!ready||pdfNotes.busy||!pdfNotes.canUndo,onClick:pdfNotes.undo},'撤销'),h('button',{type:'button',disabled:!ready||pdfNotes.busy||!pdfNotes.canRedo,onClick:pdfNotes.redo},'重做'),h('span',{role:'status'},pretranslation?(pretranslation.phase==='extracting'?'正在提取正文…':pretranslation.phase==='done'?`全文译文已缓存 ${pretranslation.done}/${pretranslation.total} 句`:`预翻译 ${pretranslation.done||0}/${pretranslation.total||0} 句${pretranslation.phase==='paused'?' · 已暂停':''}`):'全文预翻译后，划词优先读取缓存'),pretranslation?.total?h('progress',{max:pretranslation.total,value:pretranslation.done}):null,h('button',{type:'button',disabled:!ready||pretranslation?.phase==='extracting',onClick:()=>pretranslation?.phase==='running'?paperRequest('/paper/pause',{docId}).then(setPretranslation):preparePaper()},pretranslation?.phase==='running'?'暂停':pretranslation?.phase==='done'?'检查缓存':'全文预翻译'),pretranslation?.error?h('span',null,pretranslation.error):null),
     h('div', { className: 'dpa-pages', ref: pagesRef }),
     feature?h('section',{role:'dialog','aria-label':feature.kind==='image'?'图片选择':feature.kind==='ocr'?'当前页 OCR':'选文翻译',className:'dpa-feature'},
       h('div',{className:'dpa-feature-head'},h('strong',null,(feature.kind==='image'?'已选图片':feature.kind==='ocr'?(feature.box?'图片 OCR':'本页 OCR'):'选文翻译')+' · 第 '+feature.page+' 页'),h('button',{type:'button',onClick:closeFeature},'关闭')),

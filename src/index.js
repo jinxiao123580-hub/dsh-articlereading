@@ -37,6 +37,8 @@ export const CITATION_GUIDE = [
   '- `[main.pdf p.7 "exact words from that spot"]` — when you know the page.',
   '- `[p.7]` — a page of the PDF the user is reading.',
   '',
+  'If the user explicitly requests literature acquisition, reuse the installed paper-search Skill / pdf_smart_capture. Once downloaded, call article_library_import with the successful result JSON. Preserve preprint status and never re-download or re-OCR an existing result. Partial OCR is supplementary evidence, not a full paper.',
+  '',
   'Rules: copy 4–12 consecutive words exactly as they read in the compiled PDF — prose, not LaTeX (no commands, no `$…$`, no `\\cite`). Pick words that occur once. Use the path relative to the workspace when the PDF is not at its top level (`[build/main.pdf "…"]`). Text you just edited is found only after the PDF is rebuilt — say so if you have not rebuilt it.',
 ].join('\n');
 
