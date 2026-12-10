@@ -1,3 +1,4 @@
+import {registerCompactCitations,CITATION_CSS} from './citation-chips.js';
 import {mountFocus} from './focus-layout.js';
 // dsh-articlereading — browser half.
 //
@@ -89,7 +90,7 @@ const CSS = [
   // start of its line, which showed as blue stripes in the left margin.
   '.dpa-page .textLayer span::selection{background:rgba(37,99,235,.32);color:transparent}',
   '.dpa-page .textLayer br::selection{background:transparent}',
-].join('\n')+'\n'+NOTES_CSS+'\n'+LIBRARY_CSS;
+].join('\n')+'\n'+NOTES_CSS+'\n'+LIBRARY_CSS+'\n'+CITATION_CSS;
 
 function ensureStyle() {
   if (typeof document === 'undefined') return;
@@ -592,6 +593,7 @@ function PdfAskBody(props) {
 
 export function apply(ctx) {
   rootCtx = ctx;
+  registerCompactCitations(ctx,React);
   registerPaperMode(ctx,addressFor);
   registerLibraryPage(ctx,{addressFor,currentSessionId});
   // The link style must exist before any PDF opens: citations in old chats

@@ -1,6 +1,6 @@
 {
   "name": "dsh-articlereading",
-  "version": "0.7.0-beta.1",
+  "version": "0.7.1-beta.1",
   "description": "DSH 论文库与阅读：分类管理、AI 中文标题与总结、PDF 问答、持久翻译和原生笔记。",
   "icon": "assets/icon.png",
   "type": "module",
@@ -50,7 +50,8 @@
         "@deepseek-ai/dsh-client-ui-layout",
         "@deepseek-ai/dsh-client-ui-sidebar",
         "@deepseek-ai/dsh-client-ui-workspace",
-        "@deepseek-ai/dsh-api-workspace-controller"
+        "@deepseek-ai/dsh-api-workspace-controller",
+        "@deepseek-ai/dsh-client-ui-chat"
       ],
       "external": []
     }

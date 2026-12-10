@@ -1,3 +1,4 @@
+import {decodeCitation} from './citation-chips.js';
 // dsh-articlereading — PDF citations in chat replies as links.
 //
 //   [p.7]                          a page of the PDF you are reading
@@ -125,12 +126,17 @@ function acceptNode(node) {
   if (!text || !QUICK.test(text)) return NodeFilter.FILTER_REJECT;
   const parent = node.parentElement;
   if (!parent) return NodeFilter.FILTER_REJECT;
-  if (parent.closest('[contenteditable="true"], textarea, input, pre, .dpa-root, script, style')) return NodeFilter.FILTER_REJECT;
+  if (parent.closest('[contenteditable="true"], textarea, input, pre, a[href^="dsh-app://app/#dpa-cite-"], .dpa-root, script, style')) return NodeFilter.FILTER_REJECT;
   return NodeFilter.FILTER_ACCEPT;
 }
 
 /** Every citation in the document as { range, node, start, end, page?, file?, quote? }. */
 export function scanCitations(doc) {
+  // Native Markdown omits authored link titles; restore only our local citation tooltip.
+  for(const link of doc.querySelectorAll('a[href^="dsh-app://app/#dpa-cite-"]')){
+    const c=decodeCitation(link.getAttribute('href'));
+    if(c)link.title=[c.file,c.page?'PDF 第 '+c.page+' 页':null,c.quote].filter(Boolean).join(' · ');
+  }
   const out = [];
   const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT, { acceptNode });
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -338,7 +344,11 @@ export function installPageLinks(registry, doc = document, { open = () => false 
   const onPointerCancel = onPointerUp;
 
   const onClick = (event) => {
-    if (event.button !== 0 || citations.length === 0) return;
+    if (event.button !== 0) return;
+    const link=event.target?.closest?.('a[href^="dsh-app://app/#dpa-cite-"]');
+    const compact=link&&decodeCitation(link.getAttribute('href'));
+    if(compact){event.preventDefault();event.stopPropagation();followCitation(compact,{registry,open,notify:text=>toast(doc,text,event.clientX||16,event.clientY||16)}).catch(error=>toast(doc,String(error.message),16,16));return;}
+    if(citations.length===0)return;
     if (!doc.getSelection()?.isCollapsed) return; // the user is selecting text, not clicking a link
     const hit = citationAt(citations, doc, event.clientX, event.clientY);
     if (!hit || !live(hit)) return;

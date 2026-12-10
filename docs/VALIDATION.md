@@ -42,3 +42,12 @@ The local compatibility builds were installed through the official Desktop manag
 
 
 Final native retest: compatibility 0.7.0-local.3 installed and enabled through the official manager. A synthetic partial batch imported one existing demo and skipped its failed item, keeping 71 library records (44 retained plus 27 from the user's independent background downloads). Opening that demo from another workspace returned to the original reading workspace without conflict; its purple PDF highlight and 5/5 translated sentences remained visible. The native install used hot reload, without restarting DSH or interrupting the background download task. Public namespace remains separately untested in native Desktop.
+
+
+## Compact citations (2026-12-10)
+
+65 logic checks pass in both namespaces. The new checks cover lossless compact labels, excluding authored links/images/code, immutable display conversion, malformed payload rejection, and the original native renderer injection and cleanup. Registration uses a distinct priority and retains the original child-slot ownership; unsupported or rejected registration cannot disable the reader.
+
+15 supplementary isolated-browser checks pass with an actual NoMaD PDF and mock host/provider responses, including clicking the absolute local citation link to page 4 and matching source highlights. There were no real model calls; idle work was 0.005764 seconds. DSH Markdown requires absolute link destinations and omits authored Markdown titles, so links use an app-local fragment address and the existing citation scan restores the tooltip.
+
+Compatibility package 0.7.1-local.4 was installed and enabled through the official manager on DSH Desktop 0.2.2-rc.5. The VLFM historical response displayed a compact `出处 · 第 5 页` link with its complete English quote in the accessible tooltip. Clicking moved PDF page 1 to page 5 and visibly highlighted the source. The reader toolbar, library entry and 476/476 translated-sentence cache were present. The user's WAVE discussion also displayed its historical `main.pdf` citations as compact chips. That discussion already had an unresolved `main.pdf` tab; this styling change does not repair incorrectly named legacy file references. Final .4 activation used hot reload; complete Quit/relaunch was observed with .3 (library, toolbar and cache restored), not repeated with .4. The independent public namespace is build/test/package-checked, not separately installed in Desktop.
